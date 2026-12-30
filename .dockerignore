@@ -21,7 +21,6 @@ docs
 supabase
 README.md
 sonar-project.properties
-vercel.json
 Dockerfile
 docker-compose.yml
 docker-compose.dev.yml
