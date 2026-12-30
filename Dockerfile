@@ -28,19 +28,11 @@ CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173", "--strict
 FROM node:22-alpine AS build
 WORKDIR /app
 
-# Vite remplace import.meta.env.VITE_* au moment du build : ces valeurs sont
-# donc figées dans le bundle JS. Ce sont des clés publiques (publishable key),
-# ne jamais passer de clé secrète / service_role ici.
-ARG VITE_SUPABASE_URL
-ARG VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY
-ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL \
-    VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY=$VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY
-
+# Aucune configuration au build : les valeurs Supabase sont lues au démarrage
+# du conteneur (voir docker/runtime-config.sh). La même image sert donc
+# n'importe quel environnement.
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-# Sans ces valeurs, le site compilerait mais planterait au chargement.
-RUN test -n "$VITE_SUPABASE_URL" && test -n "$VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY" \
-    || { echo "VITE_SUPABASE_URL et VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY sont requis (--build-arg)" >&2; exit 1; }
 RUN npm run build
 
 # ---------------------------------------------------------------------------
@@ -52,6 +44,11 @@ COPY nginx.conf /etc/nginx/conf.d/default.conf
 # Fichiers possédés par root, lisibles mais non modifiables par l'utilisateur
 # nginx qui fait tourner le serveur.
 COPY --from=build /app/dist /usr/share/nginx/html
+
+# Exécuté par l'entrypoint nginx à chaque démarrage : écrit /tmp/env.js à
+# partir de VITE_SUPABASE_URL et VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY
+# (variables d'environnement du conteneur, définies dans Coolify).
+COPY --chmod=755 docker/runtime-config.sh /docker-entrypoint.d/40-runtime-config.sh
 
 EXPOSE 8080
 USER nginx

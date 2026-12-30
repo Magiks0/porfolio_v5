@@ -1,7 +1,24 @@
 import { createClient } from "@supabase/supabase-js";
 
-const url = import.meta.env.VITE_SUPABASE_URL;
-const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY;
+type RuntimeEnv = Partial<
+  Record<"VITE_SUPABASE_URL" | "VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY", string>
+>;
+
+declare global {
+  interface Window {
+    __ENV__?: RuntimeEnv;
+  }
+}
+
+// En production (image Docker), /env.js est généré au démarrage du conteneur
+// à partir de ses variables d'environnement (Coolify). En développement, il
+// est vide et Vite fournit les valeurs via import.meta.env (.env.local).
+const runtimeEnv: RuntimeEnv = window.__ENV__ ?? {};
+
+const url = runtimeEnv.VITE_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL;
+const key =
+  runtimeEnv.VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY ||
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY;
 
 if (!url || !key) {
   throw new Error(

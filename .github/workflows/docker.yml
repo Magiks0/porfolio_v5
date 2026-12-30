@@ -4,9 +4,9 @@ name: Docker image
 #   demo   -> ghcr.io/<owner>/portfolio-demo
 #   master -> ghcr.io/<owner>/portfolio
 #
-# Les valeurs Supabase sont figées dans le bundle au build : chaque
-# environnement GitHub (demo / production) porte les siennes, en variables :
-#   VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY
+# L'image ne contient aucune configuration : VITE_SUPABASE_URL et
+# VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY sont lues au démarrage du conteneur,
+# depuis les variables d'environnement définies dans Coolify.
 
 on:
   push:
@@ -28,25 +28,10 @@ jobs:
     # portfolio-demo:latest avec son code.
     if: github.ref_name == 'demo' || github.ref_name == 'master'
     runs-on: ubuntu-latest
-    environment: ${{ github.ref_name == 'master' && 'production' || 'demo' }}
     env:
       IMAGE: ghcr.io/${{ github.repository_owner }}/${{ github.ref_name == 'master' && 'portfolio' || 'portfolio-demo' }}
 
     steps:
-      - name: Check Supabase variables
-        env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY }}
-        run: |
-          missing=0
-          for v in VITE_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY; do
-            if [ -z "${!v}" ]; then
-              echo "::error::Variable $v manquante dans l'environnement GitHub '${{ github.ref_name == 'master' && 'production' || 'demo' }}'"
-              missing=1
-            fi
-          done
-          exit $missing
-
       - name: Get the code
         uses: actions/checkout@v7
 
@@ -79,9 +64,6 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          build-args: |
-            VITE_SUPABASE_URL=${{ vars.VITE_SUPABASE_URL }}
-            VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY=${{ vars.VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY }}
           # Cache des couches entre les runs, séparé par environnement.
           cache-from: type=gha,scope=${{ github.ref_name }}
           cache-to: type=gha,mode=max,scope=${{ github.ref_name }}
