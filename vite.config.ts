@@ -8,4 +8,9 @@ export default defineConfig({
     react(),
     tailwindcss()
   ],
+  build: {
+    // Fichiers hashés dans /static/ (cache immuable côté nginx), distincts
+    // de public/assets/ dont les noms ne changent pas entre déploiements.
+    assetsDir: 'static',
+  },
 })

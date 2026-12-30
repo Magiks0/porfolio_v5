@@ -7,8 +7,11 @@ FROM node:22-alpine AS deps
 WORKDIR /app
 
 COPY package.json package-lock.json ./
+# --ignore-scripts : aucun script postinstall d'une dépendance ne s'exécute.
+# Les binaires natifs (esbuild, rollup, tailwind, lightningcss) arrivent par
+# optionalDependencies et n'en ont pas besoin.
 RUN --mount=type=cache,target=/root/.npm \
-    npm ci --no-audit --no-fund
+    npm ci --no-audit --no-fund --ignore-scripts
 
 # ---------------------------------------------------------------------------
 # Stage dev : serveur Vite avec HMR (utilisé par docker-compose.dev.yml)
@@ -46,7 +49,9 @@ RUN npm run build
 FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build --chown=nginx:nginx /app/dist /usr/share/nginx/html
+# Fichiers possédés par root, lisibles mais non modifiables par l'utilisateur
+# nginx qui fait tourner le serveur.
+COPY --from=build /app/dist /usr/share/nginx/html
 
 EXPOSE 8080
 USER nginx
