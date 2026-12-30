@@ -16,7 +16,16 @@ export default function Sidebar({ className = "" }: { className?: string }) {
     >
       <div className="mx-auto flex max-w-130 flex-col gap-10 lg:h-full lg:justify-center">
         <div className="flex items-center justify-between font-semibold text-xl tracking-wide text-ink uppercase dark:text-dark-ink">
-          <a href="#top">LD</a>
+          <a
+            href="#top"
+            onClick={() =>
+              document
+                .getElementById("content")
+                ?.scrollTo({ top: 0, behavior: "smooth" })
+            }
+          >
+            LD
+          </a>
           <ThemeToggle />
         </div>
 
@@ -77,7 +86,7 @@ export default function Sidebar({ className = "" }: { className?: string }) {
         </div>
 
         <div className="flex flex-col gap-10">
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex flex-col justify-center gap-6 sm:flex-row">
             <a
               href="#projets"
               className="px-7 py-3.5 rounded-full font-semibold text-sm text-white bg-ink transition-all duration-300 hover:bg-black hover:-translate-y-1 hover:shadow-lg dark:bg-dark-ink dark:text-ink dark:hover:bg-white/85"
