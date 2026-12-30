@@ -29,7 +29,7 @@ jobs:
           TYPE=${PREFIX^}
 
           PR_COUNT=$(gh pr list --head "$BRANCH_NAME" --state open --json url --jq 'length')
-          
+
           if [ "$PR_COUNT" -eq "0" ]; then
             echo "No existing PR found. Creating one for $TYPE..."
 
