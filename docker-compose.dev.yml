@@ -1,0 +1,27 @@
+# Développement : Vite + HMR, recompilation à chaque modification.
+# Lancer avec :  docker compose -f docker-compose.dev.yml watch
+services:
+  portfolio-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+    # Vite lit les VITE_* depuis l'environnement du process (vraies valeurs dans .env.local)
+    env_file:
+      - .env.local
+    ports:
+      - "5173:5173"
+    develop:
+      watch:
+        # Code source : copié dans le conteneur à chaque sauvegarde -> HMR Vite
+        - action: sync
+          path: .
+          target: /app
+          ignore:
+            - node_modules/
+            - dist/
+        # Dépendances : réinstallation complète de l'image
+        - action: rebuild
+          path: package.json
+        - action: rebuild
+          path: package-lock.json

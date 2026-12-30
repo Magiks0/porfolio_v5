@@ -1,0 +1,28 @@
+# Dépendances et artefacts : reconstruits dans l'image
+node_modules
+dist
+dist-ssr
+
+# Secrets : passés en --build-arg, jamais copiés dans le contexte
+.env
+.env.*
+
+# VCS / CI / outils
+.git
+.github
+.claude
+.vscode
+.idea
+*.log
+.DS_Store
+
+# Inutile au build
+docs
+supabase
+README.md
+sonar-project.properties
+vercel.json
+Dockerfile
+docker-compose.yml
+docker-compose.dev.yml
+.dockerignore
