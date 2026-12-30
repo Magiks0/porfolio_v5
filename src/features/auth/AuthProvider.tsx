@@ -10,7 +10,9 @@ import { AuthContext, type OAuthProvider } from "./auth-context";
 function adminKey(session: Session | null): string | null {
   if (!session) return null;
   const { id, email, app_metadata } = session.user;
-  const providers = [...((app_metadata.providers as string[]) ?? [])].sort();
+  const providers = [...((app_metadata.providers as string[]) ?? [])].sort(
+    (a, b) => a.localeCompare(b),
+  );
   return `${id}|${email ?? ""}|${providers.join(",")}`;
 }
 
@@ -55,7 +57,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { data, error } = await supabase.rpc("is_admin");
         // Ignore une reponse arrivee apres un changement de compte/deconnexion.
         if (!active || current !== requestId) return;
-        if (error) console.error("is_admin a echoue", error);
+        if (error) {
+          // Echec transitoire (reseau, service indisponible): ne pas garder
+          // ce resultat en cache, le prochain evenement (retour sur l'onglet,
+          // refresh du token) refera la verification.
+          console.error("is_admin a echoue", error);
+          checkedKey = undefined;
+        }
         setIsAdmin(!error && data === true);
         setLoading(false);
       }, 0);
