@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { LayoutDashboard, FolderKanban, Inbox, LogOut } from "lucide-react";
-import { useAuth } from "../../features/auth/AuthContext";
-import LoginForm from "../../features/auth/LoginForm";
+import { LayoutDashboard, FolderKanban, Inbox, LogOut, ShieldAlert } from "lucide-react";
+import { useAuth } from "../../features/auth/useAuth";
+import LoginScreen from "../../features/auth/LoginScreen";
 import Overview from "../../features/admin/components/Overview";
 import ProjectsManager from "../../features/admin/components/ProjectsManager";
 import MessagesManager from "../../features/admin/components/MessagesManager";
@@ -15,19 +15,54 @@ const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
 ];
 
 export default function Dashboard() {
-  const { session, loading, signOut } = useAuth();
+  const { session, loading, isAdmin, signOut } = useAuth();
   const [tab, setTab] = useState<Tab>("overview");
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#DBDBD5]">
-        <p className="text-gray-500">Chargement...</p>
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-ink-muted dark:text-dark-ink-muted">Chargement...</p>
       </div>
     );
   }
 
   if (!session) {
-    return <LoginForm />;
+    return <LoginScreen />;
+  }
+
+  // Session valide mais hors allowlist: aucune donnee n'est chargee. Les
+  // policies RLS refuseraient de toute facon chaque requete.
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen flex items-center justify-center px-5">
+        <div className="w-full max-w-md bg-white/70 dark:bg-dark-card/70 backdrop-blur-md rounded-2xl shadow-lg p-10 flex flex-col gap-5 text-center">
+          <ShieldAlert size={32} className="mx-auto text-ink dark:text-dark-ink" />
+          <div>
+            <h1 className="text-2xl font-semibold text-ink dark:text-dark-ink">
+              Accès refusé
+            </h1>
+            <p className="text-ink-muted dark:text-dark-ink-muted mt-1 text-sm">
+              Le compte {session.user.email ?? "connecté"} n'est pas autorisé à
+              administrer ce portfolio.
+            </p>
+          </div>
+          <div className="flex items-center justify-center gap-3">
+            <a
+              href="/"
+              className="rounded-full border border-gray-300 dark:border-white/15 text-ink dark:text-dark-ink text-sm font-semibold px-4 py-2 hover:bg-gray-100 dark:hover:bg-white/5"
+            >
+              Retour au site
+            </a>
+            <button
+              onClick={signOut}
+              className="inline-flex items-center gap-2 rounded-full bg-[#2C2C2C] text-white text-sm font-semibold px-4 py-2 hover:bg-black"
+            >
+              <LogOut size={15} /> Déconnexion
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (

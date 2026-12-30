@@ -1,0 +1,69 @@
+name: Docker image
+
+# Construit l'image de production et la pousse sur GitHub Container Registry :
+#   demo   -> ghcr.io/<owner>/portfolio-demo
+#   master -> ghcr.io/<owner>/portfolio
+#
+# L'image ne contient aucune configuration : VITE_SUPABASE_URL et
+# VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY sont lues au démarrage du conteneur,
+# depuis les variables d'environnement définies dans Coolify.
+
+on:
+  push:
+    branches: [demo, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-push:
+    # workflow_dispatch peut partir de n'importe quelle branche : seules demo
+    # et master publient, sinon une branche de travail écraserait
+    # portfolio-demo:latest avec son code.
+    if: github.ref_name == 'demo' || github.ref_name == 'master'
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/${{ github.ref_name == 'master' && 'portfolio' || 'portfolio-demo' }}
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Nom en minuscules (exigé par GHCR), tags et labels OCI
+      # (dont org.opencontainers.image.source qui relie le package au dépôt).
+      - name: Image metadata
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=raw,value=latest
+            type=sha,format=short
+
+      - name: Build and push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: runtime
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # Cache des couches entre les runs, séparé par environnement.
+          cache-from: type=gha,scope=${{ github.ref_name }}
+          cache-to: type=gha,mode=max,scope=${{ github.ref_name }}

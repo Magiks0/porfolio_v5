@@ -9,8 +9,8 @@ jobs:
 
     steps:
       - name: Get the code
-        uses: actions/checkout@v4
-     
+        uses: actions/checkout@v7
+
       - name: Install node
         uses: actions/setup-node@v4
         with:
@@ -28,9 +28,9 @@ jobs:
 
     steps:
       - name: Récupérer le code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
-          fetch-depth: 0 
+          fetch-depth: 0
 
       - name: Launch SonarCloud analysis
         uses: SonarSource/sonarcloud-github-action@master
