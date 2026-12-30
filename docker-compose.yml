@@ -2,11 +2,12 @@ services:
   portfolio:
     build:
       context: .
-      dockerfile: Dockerfile
       args:
-        # Lues depuis .env.local / .env (voir `docker compose --env-file`)
-        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:?VITE_SUPABASE_URL manquant}
-        VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY: ${VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY:?VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY manquant}
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
+        VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY: ${VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY:-}
+    # Production par défaut. Sur le serveur de demo : PORTFOLIO_IMAGE=portfolio-demo
+    # Revenir à une version précise : PORTFOLIO_TAG=sha-xxxxxxx
+    image: ghcr.io/magiks0/${PORTFOLIO_IMAGE:-portfolio}:${PORTFOLIO_TAG:-latest}
     ports:
       - "8080:8080"
     read_only: true

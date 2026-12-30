@@ -35,6 +35,9 @@ ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL \
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# Sans ces valeurs, le site compilerait mais planterait au chargement.
+RUN test -n "$VITE_SUPABASE_URL" && test -n "$VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY" \
+    || { echo "VITE_SUPABASE_URL et VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY sont requis (--build-arg)" >&2; exit 1; }
 RUN npm run build
 
 # ---------------------------------------------------------------------------
