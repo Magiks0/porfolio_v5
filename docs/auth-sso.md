@@ -13,7 +13,7 @@ Trois couches, dont seules les deux premières sont réellement contraignantes :
    Seules la `service_role` et le SQL editor y touchent — personne ne peut
    s'ajouter soi-même.
 2. **Policies RLS** — chaque écriture sur `projects`, chaque lecture/écriture
-   sur `contact_messages` et chaque upload dans le bucket `uploads` passe par
+   sur `contacts` (messages du formulaire) et chaque upload dans le bucket `uploads` passe par
    `public.is_admin()`. C'est ça qui protège les données : un inconnu qui se
    connecte avec son propre GitHub obtient une session valide mais zéro droit.
 3. **Garde-fou UI** — `Dashboard` appelle le RPC `is_admin` et affiche
@@ -82,6 +82,7 @@ Dans l'ordre, via le SQL editor du dashboard (ou `supabase db push`) :
 
 - `supabase/migrations/20261105000000_admin_sso.sql`
 - `supabase/migrations/20261105000001_uploads_storage_policies.sql`
+- `supabase/migrations/20261230000000_contacts_rls.sql`
 
 ### 5. Vérifier
 
