@@ -10,8 +10,6 @@ services:
     environment:
       VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
       VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY: ${VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY:-}
-    ports:
-      - "8080:8080"
     read_only: true
     tmpfs:
       - /tmp
